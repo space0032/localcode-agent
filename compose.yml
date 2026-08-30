@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      LOCALCODE_DB: /data/localcode.db
+      LOCALCODE_SNAPSHOT_KEY_FILE: /data/localcode.snapshot.key
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - localcode-data:/data
+      - type: bind
+        source: ${LOCALCODE_WORKSPACE:?Set LOCALCODE_WORKSPACE to the project directory the agent may access}
+        target: /workspace
+    expose:
+      - "8787"
+    restart: unless-stopped
+    networks:
+      - localcode-internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    networks:
+      - localcode-internal
+
+volumes:
+  localcode-data:
+
+networks:
+  localcode-internal:

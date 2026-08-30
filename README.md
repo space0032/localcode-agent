@@ -43,6 +43,34 @@ mvn spring-boot:run
 
 Or run `powershell -ExecutionPolicy Bypass -File scripts/start-dev.ps1`.
 
+## Docker Compose
+
+The container deployment runs the React UI in nginx and Spring Boot as a separate internal service. Only nginx is published, and it is bound to host loopback at `127.0.0.1:8080`. The backend is reachable only from the Compose network. Ollama continues running on the host and is reached through `host.docker.internal`; it is not included, downloaded, or published by Compose.
+
+Choose the single host project directory that will be visible to LocalCode Agent, then build and start both containers:
+
+```powershell
+$env:LOCALCODE_WORKSPACE = (Resolve-Path "C:\path\to\your\project").Path
+docker compose up --build -d
+docker compose ps
+```
+
+Open `http://127.0.0.1:8080` and authorize `/workspace` in the Projects screen. The bind mount is the only host project path visible inside the backend container. SQLite data and the snapshot encryption key are stored together in the named `localcode-data` volume.
+
+Stop the application without deleting persistent data:
+
+```powershell
+docker compose down
+```
+
+To view logs:
+
+```powershell
+docker compose logs -f backend frontend
+```
+
+Do not use `docker compose down -v` unless you intentionally want to delete LocalCode Agent's database and snapshot key. Docker Desktop normally makes host Ollama available through `host.docker.internal`. On native Linux, confirm the host service is reachable from containers while keeping port 11434 restricted by the host firewall.
+
 ## Test and production build
 
 ```powershell

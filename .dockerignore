@@ -1,0 +1,13 @@
+.git
+.idea
+.vscode
+**/target
+**/node_modules
+**/dist
+frontend/node
+*.db
+*.db-shm
+*.db-wal
+*.snapshot.key
+.env*
+*.tsbuildinfo
