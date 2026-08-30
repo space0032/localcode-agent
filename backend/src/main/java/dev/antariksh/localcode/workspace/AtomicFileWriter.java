@@ -1,0 +1,3 @@
+package dev.antariksh.localcode.workspace;
+import java.nio.file.*; import org.springframework.stereotype.Service;
+@Service public class AtomicFileWriter { public void write(Path target,byte[]content){Path tmp=null;try{tmp=Files.createTempFile(target.getParent(),".localcode-",".tmp");Files.write(tmp,content,StandardOpenOption.TRUNCATE_EXISTING);try{Files.move(tmp,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(tmp,target,StandardCopyOption.REPLACE_EXISTING);}}catch(Exception e){throw new IllegalStateException("Atomic write failed",e);}finally{if(tmp!=null)try{Files.deleteIfExists(tmp);}catch(Exception ignored){}}} }

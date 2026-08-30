@@ -1,0 +1,3 @@
+package dev.antariksh.localcode.api;
+import java.time.Instant;import java.util.*;import org.springframework.http.*;import org.springframework.web.bind.annotation.*;
+@RestControllerAdvice public class ApiExceptionHandler {@ExceptionHandler(Exception.class)ResponseEntity<?>handle(Exception e){HttpStatus s=e instanceof SecurityException?HttpStatus.FORBIDDEN:e instanceof IllegalArgumentException?HttpStatus.BAD_REQUEST:HttpStatus.INTERNAL_SERVER_ERROR;return ResponseEntity.status(s).body(Map.of("errorCode",s.name(),"message",s==HttpStatus.INTERNAL_SERVER_ERROR?"The operation failed safely.":e.getMessage(),"timestamp",Instant.now(),"requestId",UUID.randomUUID()));}}

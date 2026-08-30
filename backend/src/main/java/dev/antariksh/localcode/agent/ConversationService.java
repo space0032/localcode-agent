@@ -1,0 +1,3 @@
+package dev.antariksh.localcode.agent;
+import java.time.Instant;import java.util.*;import dev.antariksh.localcode.model.ModelTypes.ChatMessage;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.stereotype.Service;
+@Service public class ConversationService {private final JdbcTemplate db;public ConversationService(JdbcTemplate d){db=d;}public void add(String sid,String role,String content){db.update("INSERT INTO message VALUES(?,?,?,?,?)",UUID.randomUUID().toString(),sid,role,content,Instant.now().toString());}public List<ChatMessage>messages(String sid){return db.query("SELECT role,content FROM message WHERE session_id=? ORDER BY created_at,id",(r,n)->new ChatMessage(r.getString(1),r.getString(2)),sid);}}

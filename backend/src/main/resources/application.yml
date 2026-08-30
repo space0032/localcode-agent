@@ -1,0 +1,32 @@
+server:
+  address: 127.0.0.1
+  port: 8787
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application.name: localcode-agent
+  autoconfigure.exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: jdbc:sqlite:${LOCALCODE_DB:localcode.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 4
+      connection-init-sql: PRAGMA busy_timeout=5000
+      data-source-properties:
+        busy_timeout: 10000
+        journal_mode: WAL
+  flyway:
+    enabled: true
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+      init.pull-model-strategy: never
+localcode:
+  ollama-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+  model-timeout: 120s
+  command-timeout: 180s
+  max-steps: 25
+  max-tool-result-bytes: 262144
+  max-file-bytes: 1048576
+  snapshot-key-file: ${LOCALCODE_SNAPSHOT_KEY_FILE:localcode.snapshot.key}

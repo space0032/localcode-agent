@@ -1,0 +1,12 @@
+package dev.antariksh.localcode.permission;
+import com.fasterxml.jackson.databind.*;import java.time.Instant;import java.util.*;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.stereotype.Service;
+@Service public class PermissionService {
+ public record Pending(String id,String toolCallId,String taskId,String toolName,String riskLevel,String summary,JsonNode payload,String createdAt){}
+ private final JdbcTemplate db;private final ObjectMapper json;public PermissionService(JdbcTemplate d,ObjectMapper j){db=d;json=j;}
+ public String create(String task,String call,String tool,String risk,String summary,Object payload){try{String id=UUID.randomUUID().toString();db.update("INSERT INTO approval VALUES(?,?,?,?,?,?,?)",id,call,null,null,summary,json.writeValueAsString(payload),null);return id;}catch(Exception e){throw new IllegalStateException(e);}}
+ public List<Pending>pending(){return db.query("SELECT a.id,a.tool_call_id,t.session_id,t.tool_name,t.risk_level,a.summary,a.payload,t.created_at FROM approval a JOIN tool_call t ON t.id=a.tool_call_id WHERE a.decision IS NULL ORDER BY t.created_at",(r,n)->new Pending(r.getString(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getString(6),parse(r.getString(7)),r.getString(8)));}
+ public Pending get(String id){return db.queryForObject("SELECT a.id,a.tool_call_id,t.session_id,t.tool_name,t.risk_level,a.summary,a.payload,t.created_at FROM approval a JOIN tool_call t ON t.id=a.tool_call_id WHERE a.id=?",(r,n)->new Pending(r.getString(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getString(6),parse(r.getString(7)),r.getString(8)),id);}
+ public void decide(String id,String decision,String scope){int n=db.update("UPDATE approval SET decision=?,scope=?,decided_at=? WHERE id=? AND decision IS NULL",decision,scope,Instant.now().toString(),id);if(n!=1)throw new IllegalStateException("Approval is no longer pending");}
+ public boolean hasGrant(String taskId,String projectId,String toolName){Integer count=db.queryForObject("SELECT COUNT(*) FROM approval a JOIN tool_call t ON t.id=a.tool_call_id JOIN agent_session s ON s.id=t.session_id WHERE a.decision='APPROVED' AND t.tool_name=? AND ((a.scope='ALLOW_FOR_TASK' AND t.session_id=?) OR (a.scope='ALLOW_FOR_PROJECT' AND s.project_id=?))",Integer.class,toolName,taskId,projectId);return count!=null&&count>0;}
+ private JsonNode parse(String value){try{return json.readTree(value);}catch(Exception e){throw new IllegalStateException("Invalid stored approval",e);}}
+}
